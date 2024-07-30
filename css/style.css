@@ -1,10 +1,20 @@
+@font-face {
+    font-family: 'Square Dot Matrix';
+    src: url(../fonts/square-dot-matrix.woff);
+}
+
 :root {    
+    --board-height: 100vmax;
+    --board-width: 100vmin;
+    --segment-size: unset;
+    --n-rows: unset;
+    --n-cols: unset;
     --red: red;
-    --green: green;
+    --green: limegreen;
 }
 
 body {
-    font-family: sans-serif;
+    font-family: 'Square Dot Matrix', sans-serif;
     transition: opacity 2s ease;
     background-color: black;
     overflow: hidden;
@@ -31,13 +41,43 @@ body {
     margin-right: auto;
 }
 
+.score {
+    position: absolute;
+    top: 0;
+    left: 50%; 
+    transform: translateX(-50%);
+    font-size: 40px;
+    color: white;
+}
+
 .board {
     display: grid;
+    grid-template-columns: repeat(var(--n-cols), 1fr);
+    grid-template-rows: repeat(var(--n-rows), 1fr);
+    width: var(--board-width);
+    height: var(--board-height);
     margin: auto;
 }
 
+.snake, .food {
+    box-sizing: border-box;
+    width: var(--segment-size);
+    height: var(--segment-size);
+    border: 1px solid black;
+}
+
+.snake {
+    background-color: var(--green);
+}
+
+.food {
+    background-color: var(--red);
+}
+
 @media (min-width: 460px) and (min-height: 460px) {
-   
+    .score {
+        font-size: 40px;
+    }   
 }
 
 .noselect {
