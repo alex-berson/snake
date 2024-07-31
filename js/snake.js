@@ -1,6 +1,7 @@
 let width, height;
 let snake, food, score;
 let speed, direction, interval;
+let startX, startY, touchID;
 
 const setGridSize = () => {
 
@@ -128,7 +129,9 @@ const drawBoard = () => {
 
     board.innerHTML = '';
 
-    scoreEl.innerText = score.toString().padStart(3, '0');
+    // scoreEl.innerText = score.toString().padStart(3, '0');
+
+    scoreEl.innerText = score;
 
     board.appendChild(scoreEl);
 
@@ -148,8 +151,6 @@ const playGame = () => {
 
 const startGame = () => {
 
-    console.log(width, height);
-
     let x = Math.floor(width / 2);
     let y = height;
 
@@ -162,6 +163,60 @@ const startGame = () => {
     drawBoard();
     interval = setTimeout(playGame, speed);
 };
+
+const touchMove = (e) => {
+
+    let n = 0;
+
+    // while (e.touches[n].identifier != touchID && n < e.touches.length) n++;
+    // while (e.currentTarget != e.touches[n].target) n++;
+    // let n = e.touches.length - 1;
+
+    let currentX = e.touches[n].clientX;
+    let currentY = e.touches[n].clientY;
+    let dx = currentX - startX;
+    let dy = currentY - startY;
+    let absDx = Math.abs(dx);
+    let absDy = Math.abs(dy);
+
+    if (Math.max(absDx, absDy) > 10) {
+        if (absDx > absDy) {
+            if (dx > 0 && direction !== 'left') {
+                direction = 'right';
+            } else if (dx < 0 && direction !== 'right') {
+                direction = 'left';
+            }
+        } else {
+            if (dy > 0 && direction !== 'up') {
+                direction = 'down';
+            } else if (dy < 0 && direction !== 'down') {
+                direction = 'up';
+            }
+        }
+
+        startX = currentX;
+        startY = currentY;
+    }
+}
+
+const touchStart = (e) => {
+
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    
+    // startX = e.touches[e.touches.length - 1].clientX;
+    // startY = e.touches[e.touches.length - 1].clientY;
+
+    // touchID = e.touches[e.touches.length - 1].identifier;
+
+    // console.log(startX, startY);
+
+    window.addEventListener('touchmove', touchMove);
+};
+
+const enableTouch = () => {
+    window.addEventListener('touchstart', touchStart);
+}
 
 const enableKeys = () => window.addEventListener('keydown', (e) => {
 
@@ -185,8 +240,18 @@ const enableKeys = () => window.addEventListener('keydown', (e) => {
     }
 });
 
+const disableTapZoom = () => {
+
+    const preventDefault = (e) => e.preventDefault();
+    
+    document.body.addEventListener('touchstart', preventDefault, {passive: false});
+    document.body.addEventListener('mousedown', preventDefault, {passive: false});
+}
+
 const init = () => {
+    disableTapZoom();
     setGridSize();
+    enableTouch();
     enableKeys();
     startGame();
 }
