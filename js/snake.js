@@ -1,10 +1,7 @@
 let width, height;
 let snake, food, score;
 let currentDirection, newDirection, speed;
-let startX, startY;
-
-// let time = Date.now();
-// let timer;
+let startX, startY, collisionDelay;
 
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -56,6 +53,7 @@ const startGame = async () => {
 
     score = 0;
     speed = 150;
+    collisionDelay = false;
     currentDirection = newDirection = 'up';
     snake = [{x: x, y: y - 2}, {x: x, y: y - 1}, {x: x, y: y}];
     food = randomPosition();
@@ -70,9 +68,6 @@ const startGame = async () => {
 }
 
 const randomPosition = () => {
-
-
-    // food = foods.shift();
 
     const random = (max) => Math.floor(Math.random() * max) + 1;
 
@@ -131,9 +126,17 @@ const moveSnake = () => {
 
     let move = {up: [0,-1], down: [0,1], left: [-1,0], right: [1,0]}[newDirection];
     let head = {...snake[0]};
+    let tail = snake[snake.length - 1];
 
     head.x += move[0];
     head.y += move[1];
+
+    if (collision(head) && !collisionDelay && (head.x != tail.x || head.y != tail.y)) {                
+        collisionDelay = true;
+        return;
+    }
+
+    collisionDelay = false;
 
     snake.unshift(head);
 
@@ -174,60 +177,7 @@ const collision = (position = snake[0]) => {
 //     // speed = 15;
 // }
 
-// const moveSnake = () => {
-
-//     interval = setTimeout(playGame, speed);
-
-//     snake.unshift({...snake[0]});
-
-//     switch (direction) {
-
-//         case 'up':
-//             snake[0].y--;
-//             break;
-//         case 'down':
-//             snake[0].y++;
-//             break;
-//         case 'left':
-//             snake[0].x--;
-//             break;
-//         case 'right':
-//             snake[0].x++;
-//             break;
-//       }
-    
-//     if (snake[0].x != food.x || snake[0].y != food.y) {
-//         snake.pop();
-//         return;
-//     } 
-    
-//     score++;
-
-//     if (score > maxScore) {
-//         maxScore = score;
-//         localStorage.setItem('snake-score', maxScore);
-//     }
-
-//     food = randomPosition();
-
-//     increaseSpeed();
-// }
-
 const touchStart = (e) => {
-
-
-    // let n = [...e.touches].findIndex(touch => e.currentTarget == touch.target);
-
-    // console.log(n);
-
-    // startX = e.touches[n].clientX;
-    // startY = e.touches[n].clientY;
-
-
-    // startX = e.touches[0].clientX;
-    // startY = e.touches[0].clientY;
-
-
 
     let board = document.querySelector('.board');
 
@@ -236,52 +186,25 @@ const touchStart = (e) => {
 
     board.addEventListener('touchend', touchEnd);
     board.addEventListener('touchcancel', touchEnd);
-
-    // touchID = e.touches[e.touches.length - 1].identifier;
-
-    // console.log(startX, startY);
 }
 
 const touchMove = (e) => {
 
-    // let n = [...e.touches].findIndex(touch => e.currentTarget == touch.target);
-
-
-    // let n = 0;
-
-    // while (e.touches[n].identifier != touchID && n < e.touches.length) n++;
-    // while (e.currentTarget != e.touches[n].target) n++;
-
-    let n = e.touches.length - 1;
-    let currentX = e.touches[n].clientX;
-    let currentY = e.touches[n].clientY;
-    let dx = currentX - startX;
-    let dy = currentY - startY;
-    let absDx = Math.abs(dx);
-    let absDy = Math.abs(dy);
-
     if (newDirection != currentDirection) return;
 
-    if (Math.max(absDx, absDy) > 10) {
-        if (absDx > absDy) {
-            if (dx > 0 && currentDirection != 'left') {
-                newDirection = 'right';
-            } else if (dx < 0 && currentDirection != 'right') {
-                newDirection = 'left';
-            }
-        } else {
-            if (dy > 0 && currentDirection != 'up') {
-                newDirection = 'down';
-            } else if (dy < 0 && currentDirection != 'down') {
-                newDirection = 'up';
-            }
-        }
+    let touch = e.touches[e.touches.length - 1];
+    let dx = touch.clientX - startX;
+    let dy = touch.clientY - startY;
 
-        startX = currentX;
-        startY = currentY;
-    }
+    if (Math.max(Math.abs(dx), Math.abs(dy)) <= 10) return;
 
-    // console.log(direction);
+    let direction = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+    let opposites = {up: 'down', down: 'up', left: 'right', right: 'left'};
+
+    if (currentDirection != opposites[direction]) newDirection = direction;
+
+    startX = touch.clientX;
+    startY = touch.clientY;
 }
 
 const touchEnd = (e) => {
@@ -295,10 +218,6 @@ const touchEnd = (e) => {
 const endGame = async () => { 
     
     let snake = document.querySelectorAll('.snake');
-    // let designed = document.querySelector('#designed');
-
-    // designed.classList.add('show');
-
 
     for (let segment of snake) {
         await sleep(50);
@@ -325,28 +244,6 @@ const enableKeys = () => window.addEventListener('keydown', e => {
 
     if (direction in opposites && currentDirection != opposites[direction]) newDirection = direction;
 });
-
-// const enableKeys = () => window.addEventListener('keydown', (e) => {
-
-//     switch (e.key) {
-
-//         case 'ArrowUp':
-//             if (direction != 'down') direction = 'up';
-//             break;
-
-//         case 'ArrowDown':
-//             if (direction != 'up') direction = 'down';
-//             break;
-
-//         case 'ArrowLeft':
-//             if (direction != 'right') direction = 'left';
-//             break;
-
-//         case 'ArrowRight':
-//             if (direction != 'left') direction = 'right';
-//             break;
-//     }
-// });
 
 const disableScreen = () => {
 
