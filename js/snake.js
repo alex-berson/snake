@@ -124,14 +124,11 @@ const playGame = async () => {
 
 const moveSnake = () => {
 
-    let move = {up: [0,-1], down: [0,1], left: [-1,0], right: [1,0]}[newDirection];
-    let head = {...snake[0]};
-    let tail = snake[snake.length - 1];
+    if (newDirection != currentDirection && !isSafe(newDirection)) newDirection = currentDirection;
 
-    head.x += move[0];
-    head.y += move[1];
+    let head = nextHead(newDirection);
 
-    if (collision(head) && !collisionDelay && (head.x != tail.x || head.y != tail.y)) {                
+    if (!isSafe(newDirection) && !collisionDelay) {
         collisionDelay = true;
         return;
     }
@@ -160,6 +157,21 @@ const collision = (position = snake[0]) => {
     }
 
     return false;
+}
+
+const nextHead = (direction) => {
+
+    let move = {up: [0,-1], down: [0,1], left: [-1,0], right: [1,0]}[direction];
+
+    return {x: snake[0].x + move[0], y: snake[0].y + move[1]};
+}
+
+const isSafe = (direction) => {
+
+    let head = nextHead(direction);
+    let tail = snake[snake.length - 1];
+
+    return !collision(head) || (head.x == tail.x && head.y == tail.y);
 }
 
 // const increaseSpeed = () => {
