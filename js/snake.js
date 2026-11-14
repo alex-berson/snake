@@ -2,6 +2,8 @@ let width, height;
 let snake, food, score;
 let currentDirection, newDirection, speed;
 let startX, startY, collisionDelay;
+let playing, paused, unpause;
+let tapX, tapY, tapTime, lastTap;
 
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -54,6 +56,8 @@ const startGame = async () => {
     score = 0;
     speed = 150;
     collisionDelay = false;
+    paused = false;
+    lastTap = 0;
     currentDirection = newDirection = 'up';
     snake = [{x: x, y: y - 2}, {x: x, y: y - 1}, {x: x, y: y}];
     food = randomPosition();
@@ -64,6 +68,7 @@ const startGame = async () => {
 
     drawBoard();
     await sleep(speed);
+    playing = true;
     playGame();
 }
 
@@ -110,6 +115,8 @@ const addElement = (type, x, y) => {
 
 const playGame = async () => {
 
+    while (paused) await new Promise(resolve => unpause = resolve);
+
     moveSnake();
 
     if (collision()) {
@@ -120,6 +127,18 @@ const playGame = async () => {
     drawBoard();
     await sleep(speed);
     playGame();
+}
+
+const pauseGame = () => {
+
+    if (playing) paused = true;
+}
+
+const resumeGame = () => {
+
+    paused = false;
+
+    if (unpause) unpause();
 }
 
 const moveSnake = () => {
@@ -196,6 +215,12 @@ const touchStart = (e) => {
     startX = e.touches[e.touches.length - 1].clientX;
     startY = e.touches[e.touches.length - 1].clientY;
 
+    tapX = startX;
+    tapY = startY;
+    tapTime = playing && !paused ? Date.now() : 0;
+
+    if (paused) resumeGame();
+
     board.addEventListener('touchend', touchEnd);
     board.addEventListener('touchcancel', touchEnd);
 }
@@ -225,10 +250,25 @@ const touchEnd = (e) => {
         startX = e.touches[e.touches.length - 1].clientX;
         startY = e.touches[e.touches.length - 1].clientY;
     }
+
+    let touch = e.changedTouches[0];
+    let now = Date.now();
+    let tap = tapTime && now - tapTime < 300 && Math.abs(touch.clientX - tapX) <= 10 && Math.abs(touch.clientY - tapY) <= 10;
+
+    if (e.type != 'touchend' || !tap) return;
+
+    if (tapTime - lastTap < 300) {
+        lastTap = 0;
+        pauseGame();
+    } else {
+        lastTap = now;
+    }
 }
 
 const endGame = async () => { 
     
+    playing = false;
+
     let snake = document.querySelectorAll('.snake');
 
     for (let segment of snake) {
@@ -253,8 +293,22 @@ const enableKeys = () => window.addEventListener('keydown', e => {
 
     let opposites = {up: 'down', down: 'up', left: 'right', right: 'left'};
     let direction = e.key.replace('Arrow', '').toLowerCase();
+    let modifier = ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key);
+
+    if (paused) {
+        if (e.repeat || modifier) return;
+        resumeGame();
+    } else if (e.code == 'Space') {
+        if (!e.repeat) pauseGame();
+        return;
+    }
 
     if (direction in opposites && currentDirection != opposites[direction]) newDirection = direction;
+});
+
+const enableAutoPause = () => document.addEventListener('visibilitychange', () => {
+
+    if (document.hidden) pauseGame();
 });
 
 const disableScreen = () => {
@@ -271,6 +325,7 @@ const init = () => {
     setGridSize();
     enableTouch();
     enableKeys();
+    enableAutoPause();
     startGame();
 }
 
