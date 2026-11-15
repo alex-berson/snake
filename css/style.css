@@ -101,10 +101,48 @@ body {
     background-color: var(--gray);
 }
 
-/* .disapper {
-    opacity: 0;
-    transition: opacity 2s 2s;
-} */
+/* .head {
+    --cut: 30%;
+}
+
+.head.up {
+    clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%, 0 var(--cut));
+}
+
+.head.down {
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+}
+
+.head.left {
+    clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+}
+
+.head.right {
+    clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+}  */
+
+.head {
+    --edge: 2px;
+    --edge-color: gold;
+}
+
+.head.up {
+    box-shadow: inset 0 var(--edge) var(--edge-color);
+}
+
+.head.down {
+    box-shadow: inset 0 calc(-1 * var(--edge)) var(--edge-color);
+}
+
+.head.left {
+    box-shadow: inset var(--edge) 0 var(--edge-color);
+}
+
+.head.right {
+    box-shadow: inset calc(-1 * var(--edge)) 0 var(--edge-color);
+}
+
+
 
 #designed {
     position: absolute;

@@ -2,7 +2,7 @@ let width, height;
 let snake, food, score;
 let currentDirection, newDirection, speed;
 let startX, startY, collisionDelay;
-let playing, paused, unpause;
+let paused, playing, unpause;
 let tapX, tapY, tapTime, lastTap;
 
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
@@ -62,6 +62,18 @@ const startGame = async () => {
     snake = [{x: x, y: y - 2}, {x: x, y: y - 1}, {x: x, y: y}];
     food = randomPosition();
 
+    let data = JSON.parse(localStorage.getItem('snake-board'));
+
+    if (data && data.width == width && data.height == height) {
+
+        score = data.score;
+        speed = data.speed;
+        snake = data.snake;
+        food = data.food;
+        currentDirection = newDirection = data.direction;
+        paused = true;
+    }
+
     document.removeEventListener('keydown', startGame);
     document.body.removeEventListener('touchstart', startGame);
     document.body.removeEventListener('mousedown', startGame);
@@ -96,7 +108,9 @@ const drawBoard = () => {
     board.appendChild(scoreEl);
     board.appendChild(designed);
 
-    snake.forEach(segment => addElement('snake', segment.x, segment.y)); 
+    snake.forEach(segment => addElement('snake', segment.x, segment.y));
+
+    if (paused) board.querySelector('.snake').classList.add('head', currentDirection);
 
     addElement('food', food.x, food.y);
 }
@@ -125,13 +139,20 @@ const playGame = async () => {
     }
 
     drawBoard();
+
+    if (snake.length > 3) saveBoard();
+
     await sleep(speed);
     playGame();
 }
 
 const pauseGame = () => {
 
-    if (playing) paused = true;
+    if (!playing) return;
+
+    paused = true;
+
+    drawBoard();
 }
 
 const resumeGame = () => {
@@ -265,9 +286,18 @@ const touchEnd = (e) => {
     }
 }
 
+const saveBoard = () => {
+
+    let data = {score, speed, snake, food, direction: currentDirection, width, height};
+
+    localStorage.setItem('snake-board', JSON.stringify(data));
+}
+
 const endGame = async () => { 
     
     playing = false;
+
+    localStorage.removeItem('snake-board');
 
     let snake = document.querySelectorAll('.snake');
 
@@ -298,7 +328,7 @@ const enableKeys = () => window.addEventListener('keydown', e => {
     if (paused) {
         if (e.repeat || modifier) return;
         resumeGame();
-    } else if (e.code == 'Space') {
+    } else if (e.key == ' ') {
         if (!e.repeat) pauseGame();
         return;
     }
