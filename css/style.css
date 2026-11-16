@@ -4,8 +4,10 @@
 }
 
 :root {    
-    --board-height: 100vmax;
-    --board-width: 100vmin;
+    /* --board-height: 100vmax; */
+    /* --board-width: 100vmin; */
+    --board-height: 100vh;
+    --board-width: 100vw;
     --segment-size: unset;
     --n-rows: unset;
     --n-cols: unset;
@@ -17,6 +19,7 @@
     --dark-gray: rgb(40, 40, 40);
 
     --gray: #808080;
+    --gold: gold;
         /* --green: limegreen; */
 }
 
@@ -31,7 +34,7 @@ body {
     opacity: 1;    
 }
 
-#outer {
+/* #outer {
     display: table;
     position: absolute;
     height: 100%;
@@ -43,6 +46,20 @@ body {
 #middle {
     display: table-cell;
     vertical-align: middle;
+} */
+
+#outer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#middle {
+    display: block;
+    min-width: 0;
+    min-height: 0;
 }
   
 #inner {
@@ -50,8 +67,12 @@ body {
     margin-right: auto;
 }
 
-.browser {
+/* .browser {
     vertical-align: bottom !important;
+} */
+
+.browser {
+    align-self: flex-end;
 }
 
 .board {
@@ -101,6 +122,10 @@ body {
     background-color: var(--gray);
 }
 
+.win {
+    background-color: var(--gold);
+}
+
 /* .head {
     --cut: 30%;
 }
@@ -142,7 +167,45 @@ body {
     box-shadow: inset calc(-1 * var(--edge)) 0 var(--edge-color);
 }
 
+/* .head {
+    --edge: 2px;
+    --edge-color: gold;
+    position: relative;
+}
 
+.head::before {
+    content: '';
+    position: absolute;
+    background-color: var(--edge-color);
+}
+
+.head.up::before {
+    top: calc(-1 * var(--edge));
+    left: 0;
+    right: 0;
+    height: var(--edge);
+}
+
+.head.down::before {
+    bottom: calc(-1 * var(--edge));
+    left: 0;
+    right: 0;
+    height: var(--edge);
+}
+
+.head.left::before {
+    left: calc(-1 * var(--edge));
+    top: 0;
+    bottom: 0;
+    width: var(--edge);
+}
+
+.head.right::before {
+    right: calc(-1 * var(--edge));
+    top: 0;
+    bottom: 0;
+    width: var(--edge);
+} */
 
 #designed {
     position: absolute;

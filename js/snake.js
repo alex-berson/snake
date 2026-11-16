@@ -22,16 +22,21 @@ const setGridSize = () => {
     let min = 16;
     let max = 20;
     let cellSize, boardWidth = 0;
+    let outer = document.querySelector('#outer');
+    let viewWidth = outer.clientWidth;
+    let viewHeight = outer.clientHeight;
 
     for (let size = max; size >= min; size--) {
 
-        let fitWidth = Math.floor(window.innerWidth / size) * size;
+        // let fitWidth = Math.floor(window.innerWidth / size) * size;
+        let fitWidth = Math.floor(viewWidth / size) * size;
 
         if (fitWidth > boardWidth) [boardWidth, cellSize] = [fitWidth, size];
     }
 
     let nCols = boardWidth / cellSize;
-    let nRows = Math.floor(window.innerHeight / cellSize);
+    // let nRows = Math.floor(window.innerHeight / cellSize);
+    let nRows = Math.floor(viewHeight / cellSize);
     let boardHeight = nRows * cellSize;
 
     height = nRows;
@@ -112,7 +117,7 @@ const drawBoard = () => {
 
     if (paused) board.querySelector('.snake').classList.add('head', currentDirection);
 
-    addElement('food', food.x, food.y);
+    if (food) addElement('food', food.x, food.y);
 }
 
 const addElement = (type, x, y) => {
@@ -135,6 +140,12 @@ const playGame = async () => {
 
     if (collision()) {
         endGame();
+        return;
+    }
+
+    if (snake.length == width * height) {
+        drawBoard();
+        endGame('win');
         return;
     }
 
@@ -183,7 +194,7 @@ const moveSnake = () => {
 
     score++;
 
-    food = randomPosition();
+    food = snake.length < width * height ? randomPosition() : null;
 
     // increaseSpeed();
 }
@@ -293,8 +304,8 @@ const saveBoard = () => {
     localStorage.setItem('snake-board', JSON.stringify(data));
 }
 
-const endGame = async () => { 
-    
+const endGame = async (result = 'dead') => {
+
     playing = false;
 
     localStorage.removeItem('snake-board');
@@ -303,7 +314,7 @@ const endGame = async () => {
 
     for (let segment of snake) {
         await sleep(50);
-        segment.classList.add('dead');
+        segment.classList.add(result);
     }
             
     document.addEventListener('keydown', startGame);
