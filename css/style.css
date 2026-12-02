@@ -4,8 +4,8 @@
 }
 
 :root {    
-    /* --board-height: 100vmax; */
-    /* --board-width: 100vmin; */
+/*     --board-height: 100vmax; */
+/*     --board-width: 100vmin; */
     --board-height: 100vh;
     --board-width: 100vw;
     --segment-size: unset;
@@ -17,36 +17,45 @@
     /* --dark-gray: #4b4b4b; */
     /* --dark-gray: #323232; */
     --dark-gray: rgb(40, 40, 40);
-
     --gray: #808080;
-    --gold: gold;
+    --gold: #daaa00;
         /* --green: limegreen; */
 }
 
 body {
     font-family: 'TRS Million', sans-serif;
-    /* transition: opacity 2s ease; */
     background-color: black;
     /* background-color: rgb(30, 30, 30); */
     overflow: hidden;
     cursor: default;
     margin: 0;
-    opacity: 1;    
+    opacity: 0;
+    transition: opacity 1s ease;
 }
 
-/* #outer {
-    display: table;
+/*#outer {*/
+/*    display: table;*/
+/*    position: absolute;*/
+/*    height: 100%;*/
+/*    width: 100%;*/
+/*    top: 0;*/
+/*    left: 0;*/
+/*}*/
+/*  */
+/*#middle {*/
+/*    display: table-cell;*/
+/*    vertical-align: middle;*/
+/*}*/
+
+#safe-area {
     position: absolute;
-    height: 100%;
-    width: 100%;
-    top: 0;
-    left: 0;
+    top: env(safe-area-inset-top);
+    right: env(safe-area-inset-right);
+    bottom: env(safe-area-inset-bottom);
+    left: env(safe-area-inset-left);
+    visibility: hidden;
+    pointer-events: none;
 }
-  
-#middle {
-    display: table-cell;
-    vertical-align: middle;
-} */
 
 #outer {
     position: absolute;
@@ -54,6 +63,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
+    overflow: hidden;
 }
 
 #middle {
@@ -67,9 +77,9 @@ body {
     margin-right: auto;
 }
 
-/* .browser {
-    vertical-align: bottom !important;
-} */
+/* .browser {*/
+/*    vertical-align: bottom !important;*/
+/*}*/
 
 .browser {
     align-self: flex-end;
@@ -95,8 +105,8 @@ body {
     font-size: 40px;
     /* font-size: 300px; */
 
-    /* color: white; */
     color: white;
+    /* color: black; */
     opacity: 0.5;
     z-index: 200;
 }
@@ -124,6 +134,10 @@ body {
 
 .win {
     background-color: var(--gold);
+}
+
+.visible {
+    opacity: 1;
 }
 
 /* .head {
