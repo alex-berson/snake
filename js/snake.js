@@ -5,14 +5,14 @@ let startX, startY, collisionDelay;
 let paused, playing, looped, interval;
 let tapX, tapY, tapTime, lastTap;
 let autopilot = new URLSearchParams(location.search).has('ai');
-//  let autopilot = true;
+// let autopilot = true;
 
 const showBoard = () => document.body.classList.add('visible');
 
 const checkBrowser = () => {
 
     let position = document.querySelector('#middle');
-    
+
     if (document.URL.startsWith('http://') || document.URL.startsWith('https://')) {
         position.classList.add('browser');
     }
@@ -25,6 +25,10 @@ const setGridSize = () => {
     let cellSize, boardWidth = 0;
     let browser = document.querySelector('.browser');
     let safeArea = document.querySelector('#safe-area');
+    let standalone = matchMedia('(display-mode: standalone)').matches;
+
+    document.documentElement.classList.toggle('short', standalone && innerHeight + safeArea.offsetTop == screen.height);
+
     let viewWidth = safeArea.clientWidth;
     let viewHeight = safeArea.clientHeight;
 
@@ -50,15 +54,13 @@ const setGridSize = () => {
     style.setProperty('--segment-size', cellSize + 'px');
     style.setProperty('--n-rows', nRows);
     style.setProperty('--n-cols', nCols);
-
-    // alert(`${boardWidth} ${boardHeight} ${cellSize} ${nCols} ${nRows}`);
 }
 
 const startGame = () => {
 
     clearInterval(interval);
 
-    let x = Math.floor(width / 2);
+    let x = Math.ceil(width / 2);
     let y = height;
     let board = document.querySelector('.board');
 
@@ -79,7 +81,6 @@ const startGame = () => {
         let dy = rowShift(data.height);
 
         score = data.score;
-        speed = data.speed;
         snake = data.snake.map(cell => ({x: cell.x, y: cell.y + dy}));
         food = data.food && {x: data.food.x, y: data.food.y + dy};
         currentDirection = newDirection = data.direction;
@@ -106,21 +107,11 @@ const randomPosition = () => {
 
     const random = (max) => Math.floor(Math.random() * max) + 1;
 
-    if (typeof previewFood != 'undefined' && previewFood.length) return food = nextPreviewFood(); //
-
-//     let tempFood = {...food}; //
+    // if (typeof previewFood != 'undefined' && previewFood.length) return food = nextPreviewFood(); //
 
     do {
         food = {x: random(width), y: random(height)};
     } while (snake.some(segment => segment.x == food.x && segment.y == food.y));
-
-//     if (tempFood.x != width) { //
-//             food = {x: width, y: tempFood.y}; //
-//         } else { //
-//              food = {x: tempFood.x - 1, y: tempFood.y}; //
-//         } //
-//
-//     currentDirection = newDirection = 'right'; //
 
     return food;
 }
@@ -162,7 +153,7 @@ const playGame = () => {
 
     playing = true;
 
-    if (autopilot) newDirection = aiDirection(); //
+    if (autopilot) newDirection = aiDirection();
 
     moveSnake();
 
@@ -225,7 +216,7 @@ const moveSnake = () => {
 }
 
 const collision = (position = snake[0]) => {
-    
+
     if (position.x < 1 || position.x > width || position.y < 1 || position.y > height) return true;
 
     for (let i = 1; i < snake.length; i++) {
@@ -237,7 +228,7 @@ const collision = (position = snake[0]) => {
 
 const nextHead = (direction) => {
 
-    let move = {up: [0,-1], down: [0,1], left: [-1,0], right: [1,0]}[direction];
+    let move = {up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0]}[direction];
 
     return {x: snake[0].x + move[0], y: snake[0].y + move[1]};
 }
@@ -309,19 +300,41 @@ const touchEnd = (e) => {
 
 const saveBoard = () => {
 
-    let data = {score, speed, snake, food, direction: currentDirection, width, height};
+    if (autopilot) return;
 
-    localStorage.setItem('snake-board', JSON.stringify(data));
+    let data = {score, snake, food, direction: currentDirection, width, height};
+
+    try {
+        localStorage.setItem('snake-board', JSON.stringify(data));
+    } catch {}
 }
 
 const savedBoard = () => {
 
-    let data = JSON.parse(localStorage.getItem('snake-board'));
+    if (autopilot) return null;
 
-    return data && data.width == width && data.height <= height ? data : null;
+    try {
+        let data = JSON.parse(localStorage.getItem('snake-board'));
+
+        return data && data.width == width && data.height <= height ? data : null;
+    } catch {
+        return null;
+    }
 }
 
-const rowShift = (rows) => document.querySelector('.browser') ? height - rows : Math.floor((height - rows) / 2);
+const clearBoard = () => {
+
+    try {
+        localStorage.removeItem('snake-board');
+    } catch {}
+}
+
+const rowShift = (rows) => {
+
+    let browser = document.querySelector('.browser');
+
+    return browser ? height - rows : Math.floor((height - rows) / 2);
+}
 
 const expandBoard = (rows) => {
 
@@ -343,12 +356,11 @@ const endGame = (result = 'dead') => {
 
     playing = false;
 
-    localStorage.removeItem('snake-board');
-
+    if (!autopilot) clearBoard();
     if (head) head.classList.remove('head');
 
-    let segments = document.querySelectorAll('.snake');
     let i = 0;
+    let segments = document.querySelectorAll('.snake');
 
     interval = setInterval(() => {
 
@@ -373,27 +385,32 @@ const enableTouch = () => {
     board.addEventListener('touchmove', touchMove);
 }
 
-const enableKeys = () => window.addEventListener('keydown', e => {
+const enableKeys = () => {
 
-    let opposites = {up: 'down', down: 'up', left: 'right', right: 'left'};
-    let direction = e.key.replace('Arrow', '').toLowerCase();
-    let modifier = ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key);
+    window.addEventListener('keydown', e => {
 
-    if (paused) {
-        if (e.repeat || modifier) return;
-        resumeGame();
-    } else if (e.key == ' ') {
-        if (!e.repeat) pauseGame();
-        return;
-    }
+        let opposites = {up: 'down', down: 'up', left: 'right', right: 'left'};
+        let direction = e.key.replace('Arrow', '').toLowerCase();
+        let modifier = ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key) || e.metaKey || e.ctrlKey || e.altKey;
 
-    if (direction in opposites && currentDirection != opposites[direction]) newDirection = direction;
-});
+        if (paused) {
+            if (e.repeat || modifier) return;
+            resumeGame();
+        } else if (e.key == ' ') {
+            if (!e.repeat) pauseGame();
+            return;
+        }
 
-const enableAutoPause = () => document.addEventListener('visibilitychange', () => {
+        if (direction in opposites && currentDirection != opposites[direction]) newDirection = direction;
+    });
+}
 
-    if (document.hidden) pauseGame();
-});
+const enableAutoPause = () => {
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) pauseGame();
+    });
+}
 
 const watchSafeArea = () => {
 
@@ -412,6 +429,12 @@ const watchSafeArea = () => {
 
             setGridSize();
 
+            if (!snake) {
+                showBoard();
+                startGame();
+                return;
+            }
+
             if (width == prevWidth && height == prevHeight) return;
 
             if (width == prevWidth && height > prevHeight && (snake.length > 3 || !savedBoard())) {
@@ -428,21 +451,23 @@ const watchSafeArea = () => {
 const disableScreen = () => {
 
     const preventDefault = (e) => e.preventDefault();
-    
+
     document.addEventListener('touchstart', preventDefault, {passive: false});
     document.addEventListener('mousedown', preventDefault, {passive: false});
 }
 
+const registerServiceWorker = () => {
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('service-worker.js');
+}
+
 const init = () => {
+    registerServiceWorker();
     disableScreen();
     checkBrowser();
-    setGridSize();
-    showBoard();
     enableTouch();
     enableKeys();
     enableAutoPause();
     watchSafeArea();
-    startGame();
 }
 
 window.onload = () => document.fonts.ready.then(init);

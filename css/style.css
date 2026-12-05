@@ -3,49 +3,29 @@
     src: url(../fonts/trs-million.woff);
 }
 
-:root {    
-/*     --board-height: 100vmax; */
-/*     --board-width: 100vmin; */
+:root {
     --board-height: 100vh;
     --board-width: 100vw;
     --segment-size: unset;
     --n-rows: unset;
     --n-cols: unset;
-    --red: red;
-    --green: #00B300;
-    /* --dark-gray: #1e1e1e; */
-    /* --dark-gray: #4b4b4b; */
-    /* --dark-gray: #323232; */
-    --dark-gray: rgb(40, 40, 40);
-    --gray: #808080;
+    --red: #ff0000;
+    --green: #00b300;
+    --yellow: #ffd700;
     --gold: #daaa00;
-        /* --green: limegreen; */
+    --gray: #808080;
+    --dark-gray: #282828;
 }
 
 body {
     font-family: 'TRS Million', sans-serif;
     background-color: black;
-    /* background-color: rgb(30, 30, 30); */
     overflow: hidden;
     cursor: default;
     margin: 0;
     opacity: 0;
     transition: opacity 1s ease;
 }
-
-/*#outer {*/
-/*    display: table;*/
-/*    position: absolute;*/
-/*    height: 100%;*/
-/*    width: 100%;*/
-/*    top: 0;*/
-/*    left: 0;*/
-/*}*/
-/*  */
-/*#middle {*/
-/*    display: table-cell;*/
-/*    vertical-align: middle;*/
-/*}*/
 
 #safe-area {
     position: absolute;
@@ -71,18 +51,23 @@ body {
     min-width: 0;
     min-height: 0;
 }
-  
+
 #inner {
     margin-left: auto;
     margin-right: auto;
 }
 
-/* .browser {*/
-/*    vertical-align: bottom !important;*/
-/*}*/
-
 .browser {
     align-self: flex-end;
+    margin-bottom: env(safe-area-inset-bottom);
+}
+
+.short #safe-area {
+    bottom: 0;
+}
+
+.short .browser {
+    margin-bottom: 0;
 }
 
 .board {
@@ -99,14 +84,10 @@ body {
 .score {
     position: absolute;
     top: 5px;
-    /* top: 20%; */
-    left: 50%; 
+    left: 50%;
     transform: translateX(-50%);
     font-size: 40px;
-    /* font-size: 300px; */
-
     color: white;
-    /* color: black; */
     opacity: 0.5;
     z-index: 200;
 }
@@ -140,29 +121,9 @@ body {
     opacity: 1;
 }
 
-/* .head {
-    --cut: 30%;
-}
-
-.head.up {
-    clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%, 0 var(--cut));
-}
-
-.head.down {
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
-}
-
-.head.left {
-    clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
-}
-
-.head.right {
-    clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
-}  */
-
 .head {
     --edge: 2px;
-    --edge-color: gold;
+    --edge-color: var(--yellow);
 }
 
 .head.up {
@@ -181,51 +142,10 @@ body {
     box-shadow: inset calc(-1 * var(--edge)) 0 var(--edge-color);
 }
 
-/* .head {
-    --edge: 2px;
-    --edge-color: gold;
-    position: relative;
-}
-
-.head::before {
-    content: '';
-    position: absolute;
-    background-color: var(--edge-color);
-}
-
-.head.up::before {
-    top: calc(-1 * var(--edge));
-    left: 0;
-    right: 0;
-    height: var(--edge);
-}
-
-.head.down::before {
-    bottom: calc(-1 * var(--edge));
-    left: 0;
-    right: 0;
-    height: var(--edge);
-}
-
-.head.left::before {
-    left: calc(-1 * var(--edge));
-    top: 0;
-    bottom: 0;
-    width: var(--edge);
-}
-
-.head.right::before {
-    right: calc(-1 * var(--edge));
-    top: 0;
-    bottom: 0;
-    width: var(--edge);
-} */
-
 #designed {
     position: absolute;
     color: white;
     white-space: nowrap;
-    /* font-size: 9px; */
     font-size: 10px;
     left: 50%;
     transform: translateX(-50%);
@@ -234,22 +154,11 @@ body {
     opacity: 0.5;
 }
 
-/* @media (min-width: 460px) and (min-height: 460px) {
-
-    .score {
-        font-size: 40px;
-    }   
-
-    #designed {
-        font-size: 10px; 
-    }
-} */
-
 .noselect {
     -webkit-tap-highlight-color: transparent;
           -webkit-touch-callout: none;
-            -webkit-user-select: none; 
-               -moz-user-select: none; 
-                -ms-user-select: none; 
-                    user-select: none; 
+            -webkit-user-select: none;
+               -moz-user-select: none;
+                -ms-user-select: none;
+                    user-select: none;
 }

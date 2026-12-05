@@ -1,5 +1,4 @@
 const GREEDY_LIMIT = 0.5;
-const SHORTCUT_LIMIT = 0.5;
 const TAIL_GAP = 1;
 
 let cycles, adjacent, grid, target, stuck = 0, lastLength = 0;
@@ -19,10 +18,14 @@ const rowCycle = () => {
     let path = [];
 
     for (let y = 1; y <= height; y++) {
-        for (let i = 2; i <= width; i++) path.push({x: y % 2 ? i : width + 2 - i, y});
+        for (let i = 2; i <= width; i++) {
+            path.push({x: y % 2 ? i : width + 2 - i, y});
+        }
     }
 
-    for (let y = height; y > 0; y--) path.push({x: 1, y});
+    for (let y = height; y > 0; y--) {
+        path.push({x: 1, y});
+    }
 
     return {path};
 }
@@ -32,10 +35,14 @@ const columnCycle = () => {
     let path = [];
 
     for (let x = 1; x <= width; x++) {
-        for (let i = 2; i <= height; i++) path.push({x, y: x % 2 ? i : height + 2 - i});
+        for (let i = 2; i <= height; i++) {
+            path.push({x, y: x % 2 ? i : height + 2 - i});
+        }
     }
 
-    for (let x = width; x > 0; x--) path.push({x, y: 1});
+    for (let x = width; x > 0; x--) {
+        path.push({x, y: 1});
+    }
 
     return {path};
 }
@@ -55,7 +62,9 @@ const oddCycle = () => {
         }
     }
 
-    for (let x = width; x > 1; x--) path.push({x, y: 1});
+    for (let x = width; x > 1; x--) {
+        path.push({x, y: 1});
+    }
 
     return {path, twin: [{x: 1, y: 1}, {x: 2, y: 2}]};
 }
@@ -131,29 +140,7 @@ const isAligned = ({index, size}, cells) => {
     return span < size;
 }
 
-const pathLengths = (goal, rel, headRel, body) => {
-
-    let lengths = Array(body.length).fill(-1);
-    let queue = [goal];
-
-    lengths[goal] = 0;
-
-    for (let cell of queue) {
-        for (let prev of adjacent[cell]) {
-
-            let r = rel(prev);
-
-            if (lengths[prev] >= 0 || body[prev] || r <= headRel || r >= rel(cell)) continue;
-
-            lengths[prev] = lengths[cell] + 1;
-            queue.push(prev);
-        }
-    }
-
-    return lengths;
-}
-
-const planMove = ({index, size}, {cells, body, head, tail, goal, moves, shortcuts}) => {
+const planMove = ({index, size}, {cells, head, tail, goal, moves}) => {
 
     let rel = cell => (index[cell] - index[tail] + size) % size;
     let headRel = rel(head);
@@ -165,13 +152,7 @@ const planMove = ({index, size}, {cells, body, head, tail, goal, moves, shortcut
 
     if (goalRel == headRel + 1 && options.includes(goal)) next = goal;
 
-    if (goalRel > headRel && shortcuts) {
-
-        let lengths = pathLengths(goal, rel, headRel, body);
-
-        ahead.forEach(cell => lengths[cell] >= 0 && costs.set(cell, lengths[cell] + 1));
-
-    } else if (goalRel > headRel) {
+    if (goalRel > headRel) {
 
         costs.set(next, goalRel - headRel);
 
@@ -179,9 +160,7 @@ const planMove = ({index, size}, {cells, body, head, tail, goal, moves, shortcut
 
         let wait = cells.filter(cell => rel(cell) < goalRel).length;
 
-        let far = ahead.filter(cell => rel(cell) < size - TAIL_GAP);
-
-        costs.set(shortcuts && far.length ? far[far.length - 1] : next, size + wait);
+        costs.set(next, size + wait);
     }
 
     return {options, costs};
@@ -211,7 +190,7 @@ const floodFill = (start, {cells, body, tail, goal}) => {
     return {area: queue.length, reached};
 }
 
-const syncMove = (state, hungry) => {
+const syncMove = (state, hungry, lost) => {
 
     let {cells, head, goal, moves} = state;
     let spans = cycles.map(({index, size}) => cells.slice(1).reduce((span, cell, i) => span + (index[cells[i]] - index[cell] + size) % size, 0));
@@ -232,6 +211,7 @@ const syncMove = (state, hungry) => {
     let distance = cell => Math.abs(cell % width - goal % width) + Math.abs(Math.floor(cell / width) - Math.floor(goal / width));
     let score = cell => hungry ? distance(cell) * size + forward(cell) : forward(cell);
 
+    if (lost && safe.length) return safe[Math.floor(Math.random() * safe.length)];
     if (safe.length) return safe.reduce((a, b) => score(b) < score(a) ? b : a);
 
     return moves.reduce((a, b) => floodFill(b, state).area > floodFill(a, state).area ? b : a);
@@ -385,7 +365,7 @@ const aiDirection = () => {
     let tail = cells[cells.length - 1];
     let goal = food ? cellOf(food) : -1;
     let moves = adjacent[head].filter(cell => !body[cell] || cell == tail);
-    let state = {cells, body, head, tail, goal, moves, shortcuts: snake.length < width * height * SHORTCUT_LIMIT};
+    let state = {cells, body, head, tail, goal, moves};
     let eaten = snake.length != lastLength;
 
     lastLength = snake.length;
@@ -416,5 +396,5 @@ const aiDirection = () => {
 
     stuck = eaten ? 0 : stuck + 1;
 
-    return directionTo(head, syncMove(state, stuck > width * height));
+    return directionTo(head, syncMove(state, stuck > width * height, stuck > 2 * width * height));
 }
