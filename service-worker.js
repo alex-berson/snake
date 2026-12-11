@@ -1,4 +1,4 @@
-const cacheName = 'snake-v1';
+const cacheName = 'snake-v2';
 
 const files = [
     '/snake/',

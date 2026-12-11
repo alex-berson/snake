@@ -117,10 +117,6 @@ body {
     background-color: var(--gold);
 }
 
-.visible {
-    opacity: 1;
-}
-
 .head {
     --edge: 2px;
     --edge-color: var(--yellow);
@@ -140,6 +136,10 @@ body {
 
 .head.right {
     box-shadow: inset calc(-1 * var(--edge)) 0 var(--edge-color);
+}
+
+.visible {
+    opacity: 1;
 }
 
 #designed {

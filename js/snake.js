@@ -1,11 +1,10 @@
 let width, height;
 let snake, food, score;
-let currentDirection, newDirection, speed;
+let currentDirection, newDirection, planned, speed;
 let startX, startY, collisionDelay;
-let paused, playing, looped, interval;
+let paused, playing, looped, interval, frame, lastStep;
 let tapX, tapY, tapTime, lastTap;
 let autopilot = new URLSearchParams(location.search).has('ai');
-// let autopilot = true;
 
 const showBoard = () => document.body.classList.add('visible');
 
@@ -59,6 +58,7 @@ const setGridSize = () => {
 const startGame = () => {
 
     clearInterval(interval);
+    cancelAnimationFrame(frame);
 
     let x = Math.ceil(width / 2);
     let y = height;
@@ -68,6 +68,7 @@ const startGame = () => {
     speed = autopilot ? 15 : 150;
     collisionDelay = false;
     paused = false;
+    planned = null;
     looped = false;
     lastTap = 0;
     currentDirection = newDirection = 'up';
@@ -93,21 +94,13 @@ const startGame = () => {
 
     drawBoard();
 
-    interval = setInterval(playGame, speed);
-
-    // previewMidgame();
-    // previewStart();
-    // previewWin();
-    // previewNearWin();
-    // previewNearWinEven();
-    // previewNearWinOdd();
+    lastStep = performance.now();
+    frame = requestAnimationFrame(tick);
 }
 
 const randomPosition = () => {
 
     const random = (max) => Math.floor(Math.random() * max) + 1;
-
-    // if (typeof previewFood != 'undefined' && previewFood.length) return food = nextPreviewFood(); //
 
     do {
         food = {x: random(width), y: random(height)};
@@ -131,7 +124,7 @@ const drawBoard = () => {
 
     snake.forEach(segment => addElement('snake', segment.x, segment.y));
 
-    if (paused || looped) board.querySelector('.snake').classList.add('head', currentDirection);
+    if (paused || looped) board.querySelector('.snake').classList.add('head', planned ?? currentDirection);
     if (food) addElement('food', food.x, food.y);
 }
 
@@ -147,13 +140,24 @@ const addElement = (type, x, y) => {
     board.appendChild(div);
 }
 
+const tick = (now) => {
+
+    frame = requestAnimationFrame(tick);
+
+    if (now - lastStep < speed - 5) return;
+
+    lastStep = now;
+
+    playGame();
+}
+
 const playGame = () => {
 
     if (paused) return;
 
     playing = true;
 
-    if (autopilot) newDirection = aiDirection();
+    if (autopilot) [newDirection, planned] = [planned ?? aiDirection(), null];
 
     moveSnake();
 
@@ -178,6 +182,8 @@ const pauseGame = () => {
     if (!playing) return;
 
     paused = true;
+
+    if (autopilot) planned ??= aiDirection();
 
     drawBoard();
 }
@@ -339,17 +345,18 @@ const rowShift = (rows) => {
 const expandBoard = (rows) => {
 
     let dy = rowShift(rows);
+    let elements = document.querySelectorAll('.snake, .food');
 
     snake = snake.map(cell => ({x: cell.x, y: cell.y + dy}));
 
     if (food) food = {x: food.x, y: food.y + dy};
 
-    document.querySelectorAll('.board .snake, .board .food').forEach(div => div.style.gridRow = parseInt(div.style.gridRow) + dy);
+    elements.forEach(div => div.style.gridRow = parseInt(div.style.gridRow) + dy);
 }
 
 const endGame = (result = 'dead') => {
 
-    clearInterval(interval);
+    cancelAnimationFrame(frame);
 
     let board = document.querySelector('.board');
     let head = document.querySelector('.head');
@@ -408,7 +415,7 @@ const enableKeys = () => {
 const enableAutoPause = () => {
 
     document.addEventListener('visibilitychange', () => {
-        if (document.hidden) pauseGame();
+        if (document.hidden && !autopilot) pauseGame();
     });
 }
 

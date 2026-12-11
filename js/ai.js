@@ -1,5 +1,5 @@
-const GREEDY_LIMIT = 0.5;
 const TAIL_GAP = 1;
+const GREEDY_LIMIT = 0.5;
 
 let cycles, adjacent, grid, target, stuck = 0, lastLength = 0;
 
